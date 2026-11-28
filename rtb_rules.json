@@ -1,0 +1,54 @@
+[
+  {
+    "id": "RTB-SCAM-01",
+    "severity": "HIGH",
+    "category": "Advance Payment / Overseas Landlord Scam",
+    "trigger_phrases": [
+      "cash only",
+      "im abroad",
+      "i'm abroad",
+      "currently abroad",
+      "wire transfer",
+      "western union",
+      "deposit before viewing",
+      "send deposit via revolut"
+    ],
+    "explanation": "Demanding cash-only payments or claiming to be abroad and unable to show the property in person are classic Irish student rental scam red flags. Never transfer money before viewing a property."
+  },
+  {
+    "id": "RTB-LAW-02",
+    "severity": "HIGH",
+    "category": "Illegal Deposit / Rent Upfront Demand",
+    "trigger_phrases": [
+      "six months rent upfront",
+      "6 months rent upfront",
+      "non-refundable deposit",
+      "non refundable deposit",
+      "forfeit deposit"
+    ],
+    "explanation": "Under Irish Residential Tenancies Board (RTB) legislation, landlords cannot demand more than one month's rent in advance plus a single month's security deposit, nor make security deposits automatically non-refundable."
+  },
+  {
+    "id": "RTB-LAW-03",
+    "severity": "MEDIUM",
+    "category": "Restrictive Guest / Peaceful Occupation Clause",
+    "trigger_phrases": [
+      "no overnight guests",
+      "no overnight visitors",
+      "one overnight guest",
+      "no visitors allowed"
+    ],
+    "explanation": "Under the Residential Tenancies Act, tenants have a statutory right to peaceful and exclusive occupation. Blanket bans on occasional guests in a standard tenancy may be unenforceable (note: licensee/digs arrangements differ)."
+  },
+  {
+    "id": "RTB-LAW-04",
+    "severity": "MEDIUM",
+    "category": "Unlawful Landlord Entry Clause",
+    "trigger_phrases": [
+      "enter without notice",
+      "inspect at any time",
+      "access without permission"
+    ],
+    "explanation": "A landlord cannot enter a rented dwelling without prior notice and the tenant's consent, except in a genuine emergency."
+  }
+]
