@@ -1,58 +1,63 @@
 # RentAuditAI — Student Rental & Lease Checker (IS3329)
 
-RentAuditAI is a Flask web application that helps students in Cork check rental listings, emails, and lease agreements for scams or unfair terms under Irish Residential Tenancies Board (RTB) rules.
+RentAuditAI is a small Flask web app built to help students in Cork spot rental scams and dodgy lease terms before handing over any money. You paste in a Daft listing, landlord email, or contract snippet, and it checks the text against Irish Residential Tenancies Board (RTB) rules.
 
-## How the Project Is Organised
+## Project Layout
 
-Each file in the project handles one clear part of the system:
+The codebase is split into separate files so the web layer, audit logic, and local rules stay decoupled:
 
-* **`templates/index.html` & `templates/results.html` — Web Interface (Front End):** A two-page flow where users paste a listing or lease snippet on `index.html`, read the legal disclaimer, and view their Red/Amber/Green safety verdict, flagged clause breakdown, and recent privacy-masked session scans on `results.html`.
-* **`app.py` — Web Server & Routes:** Connects the webpage to the audit engine via the single `analyze_text()` interface. It handles `GET /` and `GET`/`POST /audit` requests and keeps an ephemeral in-memory list of the last 5 privacy-masked scans (nothing is persisted to a database).
-* **`auditor.py` — Core Audit Engine:** Exposes `AuditReport` and `analyze_text()`, running a three-step safety pipeline:
-  1. **Privacy Guard (`sanitize_pii`):** Masks emails (`[REDACTED_EMAIL]`), Irish IBANs (`[REDACTED_IBAN]`), Irish mobile numbers (`[REDACTED_PHONE]`), and PPSNs (`[REDACTED_PPSN]`) before any text is sent externally or stored in session history.
-  2. **AI Semantic Audit (`call_llm_auditor`):** When `GEMINI_API_KEY` is set, sends the masked text to the Google Gemini REST API (`v1beta`) using a 5-model failover cascade:
-     `gemini-3.6-flash` -> `gemini-3.5-flash` -> `gemini-3.5-flash-lite` -> `gemini-3-flash-preview` -> `gemini-flash-lite-latest`.
-     Each model retries once after a 3-second delay (`time.sleep(3)`) on HTTP `503` before advancing to the next model.
-  3. **Backup Rule Checker (`run_rule_based_fallback`):** Automatically falls back to deterministic local keyword matching against `rtb_rules.json` if `GEMINI_API_KEY` is not set, all Gemini models fail, or the request times out/errors.
-* **`rtb_rules.json` — RTB Rules & Scam Knowledge Base:** Local JSON ruleset of Irish RTB compliance issues and student housing scam trigger phrases used by the rule-based engine and fallback.
-* **`test_auditor.py` — Automated Tests:** An 8-test `pytest` suite covering Green/Amber/Red risk classification, API timeout fallback, PII redaction, mocked Gemini JSON integration, and Flask `/` and `/audit` routes.
-
----
+- `app.py` — The Flask web server. It handles `/` and `/audit`, passes user input into `analyze_text()`, and keeps an in-memory history of the last 5 scans (nothing is saved to a database, and personal details are masked before hitting the history list).
+- `auditor.py` — Where the actual checking happens. Every scan goes through `analyze_text()` and returns a standard `AuditReport`:
+  1. **Privacy Guard (`sanitize_pii`):** Uses regex to strip out emails, Irish IBANs, Irish mobile numbers (`083`/`085`/`086`/`087`/`089` or `+353`), and PPSNs before anything leaves the server.
+  2. **Gemini AI Audit (`call_llm_auditor`):** If `GEMINI_API_KEY` is set, it sends the masked text to the Gemini REST API (`v1beta`). It tries `gemini-3.6-flash` first, then steps down through `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3-flash-preview`, and `gemini-flash-lite-latest` (retrying once after 3 seconds if a model returns a `503` overload error).
+  3. **Local Rule Fallback (`run_rule_based_fallback`):** If there is no API key set, the network drops, or all Gemini models time out, it automatically switches to local keyword matching so the app never crashes.
+- `rtb_rules.json` — Local JSON file holding common Irish rental scam phrases and RTB rule triggers used by the fallback checker.
+- `templates/index.html` & `templates/results.html` — Two-page HTML/Jinja2 interface for pasting text, displaying the legal disclaimer, and showing the Red/Amber/Green breakdown.
+- `test_auditor.py` — 8 `pytest` unit and integration tests covering risk levels, PII redaction, API timeout fallback, mocked Gemini JSON responses, and the Flask routes.
 
 ## Setup & Installation
 
-1. **Open a terminal in the `RentAuditAI` directory and create a virtual environment:**
+1. Open a terminal inside the `RentAuditAI` folder and set up a virtual environment:
    ```bash
    python3 -m venv .venv
-   source .venv/bin/activate   # On Windows: .venv\Scripts\activate
+   source .venv/bin/activate   # Windows: .venv\Scripts\activate
    ```
 
-2. **Install dependencies:**
+2. Install the required packages:
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **(Optional) Configure your Gemini API key:**
-   Without `GEMINI_API_KEY`, RentAuditAI automatically runs using the local `rtb_rules.json` engine. To enable the Gemini AI semantic audit, export your API key:
+3. **(Optional) Add your Gemini API key:**
+   You don't need an API key to run or test the app—without one, it uses the local `rtb_rules.json` engine automatically. If you want to run live AI scans, export your key first:
    ```bash
    export GEMINI_API_KEY="your-gemini-api-key"
    ```
 
----
+## Running the App & Tests
 
-## Running the Application
-
-Start the Flask development server (listens on port `5001`):
+Start the Flask server (runs on port `5001`):
 ```bash
 python app.py
 ```
-Then open `http://127.0.0.1:5001` in your browser.
+Open `http://127.0.0.1:5001` in your browser.
 
----
-
-## Running Automated Tests
-
-Run the full `pytest` suite with verbose output:
+To run the automated test suite:
 ```bash
 pytest -v
 ```
+
+## Sample Text to Test Each Risk Level
+
+If you want to quickly test `GREEN`, `AMBER`, and `RED` results (plus PII masking) in the browser, paste any of these snippets in:
+
+**1. Green (Low Risk / Normal Listing)**
+> Bright single room near UCC on College Road. €750/month paid by standard bank transfer after viewing the property in person and signing an official RTB lease agreement.
+
+**2. Amber (Moderate Risk / Restrictive Clauses)**
+> Double room available near Western Road. Standard monthly rent, however strictly no overnight visitors allowed and the landlord reserves the right to enter without notice for inspections.
+
+**3. Red (High Risk Scam + Privacy Guard Test)**
+> Urgent student room near UCC! I'm abroad for work so cash only — send deposit via Revolut before viewing and six months rent upfront with a non-refundable deposit. Contact landlord@corklets.ie or 087 123 4567 (IBAN: IE29AIBK93115212345678).
+
+Running snippet 3 should give a `RED` verdict flagging the advance-payment scam and illegal deposit terms, while masking 3 personal items (`[REDACTED_EMAIL]`, `[REDACTED_PHONE]`, `[REDACTED_IBAN]`) in the status bar and session history.
