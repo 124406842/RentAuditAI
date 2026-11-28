@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Results — RentAudit AI (Cork)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #222;
+            margin: 0;
+            padding: 30px 15px;
+        }
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border: 2px solid #cfd4da;
+            border-radius: 6px;
+        }
+        h1 {
+            color: #0b4f9f;
+            margin: 0 0 6px 0;
+            font-size: 26px;
+        }
+        .subtitle {
+            color: #495057;
+            margin: 0 0 20px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 14px;
+        }
+        .status-bar {
+            background: #f8f9fa;
+            border: 1px solid #ced4da;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #495057;
+            margin-bottom: 16px;
+        }
+        .verdict-box {
+            padding: 20px;
+            border-radius: 6px;
+            border: 2px solid #ced4da;
+            margin-bottom: 18px;
+        }
+        .verdict-box.GREEN {
+            background-color: #e6f4ea;
+            border-color: #28a745;
+            color: #155724;
+        }
+        .verdict-box.AMBER {
+            background-color: #fff8e1;
+            border-color: #e0a800;
+            color: #7a5800;
+        }
+        .verdict-box.RED {
+            background-color: #fdecea;
+            border-color: #dc3545;
+            color: #842029;
+        }
+        .verdict-title {
+            margin: 0 0 14px 0;
+            font-size: 20px;
+        }
+        .text-review-box {
+            background: #ffffff;
+            border: 1px solid #ced4da;
+            padding: 12px 14px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            color: #212529;
+            font-size: 14px;
+        }
+        .clause-card {
+            background: #ffffff;
+            border: 1px solid #adb5bd;
+            border-left: 5px solid #495057;
+            padding: 12px 14px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            color: #212529;
+            font-size: 14px;
+        }
+        .clause-card.HIGH {
+            border-left-color: #dc3545;
+        }
+        .clause-card.MEDIUM {
+            border-left-color: #e0a800;
+        }
+        .disclaimer-box {
+            background: #fff5f5;
+            border: 1px solid #f1aeb5;
+            color: #842029;
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 18px;
+        }
+        .btn-back {
+            display: inline-block;
+            background-color: #495057;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 11px 20px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-back:hover {
+            background-color: #343a40;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>RentAudit AI (Cork)</h1>
+        <p class="subtitle">Audit Results & Irish RTB Compliance Breakdown</p>
+
+        <div class="status-bar">
+            <strong>Engine:</strong> {{ result.analysis_source }}  | 
+            <strong>Privacy Guard:</strong> {{ result.redacted_count }} personal item(s) masked before scan
+        </div>
+
+        <div class="verdict-box {{ result.risk_level }}">
+            <h2 class="verdict-title">
+                {% if result.risk_level == 'RED' %}
+                    [!!!] HIGH RISK DETECTED ({{ result.flagged_clauses|length }} flag(s) found)
+                {% elif result.risk_level == 'AMBER' %}
+                    [!] MODERATE RISK DETECTED ({{ result.flagged_clauses|length }} flag(s) found)
+                {% else %}
+                    [✓] LOW RISK / LIKELY COMPLIANT
+                {% endif %}
+            </h2>
+
+            {% if lease_text %}
+            <div class="text-review-box">
+                <strong>Audited Snippet:</strong><br>
+                <span style="white-space: pre-wrap;">{{ lease_text }}</span>
+            </div>
+            {% endif %}
+
+            {% if result.flagged_clauses %}
+                <p style="margin: 0 0 10px 0; font-weight: 600;">Flagged Clauses & RTB Guidance:</p>
+                {% for clause in result.flagged_clauses %}
+                <div class="clause-card {{ clause.severity }}">
+                    <div style="font-weight: 700; margin-bottom: 4px;">
+                        [{{ clause.severity }}] {{ clause.category }}
+                    </div>
+                    {% if clause.matched_text %}
+                    <div style="font-style: italic; color: #495057; margin-bottom: 6px;">
+                        Matched phrase: "{{ clause.matched_text }}"
+                    </div>
+                    {% endif %}
+                    <div>{{ clause.explanation }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="margin: 0;">
+                    No major known scam patterns or illegal tenancy violations were detected in this snippet.
+                    Always exercise caution and verify leases against official RTB guidelines.
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="disclaimer-box">
+            <strong>**DISCLAIMER:</strong> This audit provides educational guidance based on Irish RTB rules and does not constitute formal legal counsel.
+        </div>
+
+        <a href="/" class="btn-back">- Audit another text -</a>
+
+        {% if history %}
+        <div style="margin-top: 25px; padding: 15px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px;">
+            <h4 style="margin: 0 0 10px 0; color: #333; font-size: 14px;">
+                Recent Session Scans (Last {{ history|length }} — Privacy Masked)
+            </h4>
+            {% for item in history %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #fff; border: 1px solid #e9ecef; border-radius: 4px; margin-bottom: 6px; font-size: 13px;">
+                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 72%;">
+                    <strong style="color: {% if item.risk_level == 'RED' %}#dc3545{% elif item.risk_level == 'AMBER' %}#d39e00{% else %}#28a745{% endif %};">
+                        [{{ item.risk_level }}]
+                    </strong>
+                    <span style="color: #555;">"{{ item.preview }}"</span>
+                </div>
+                <div style="color: #666; font-size: 12px; white-space: nowrap;">
+                    {{ item.flag_count }} flag(s) · {{ item.engine }} · {{ item.time }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
