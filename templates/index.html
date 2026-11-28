@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentAudit AI (Cork)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #222;
+            margin: 0;
+            padding: 30px 15px;
+        }
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border: 2px solid #cfd4da;
+            border-radius: 6px;
+        }
+        h1 {
+            color: #0b4f9f;
+            margin: 0 0 6px 0;
+            font-size: 26px;
+        }
+        .subtitle {
+            color: #495057;
+            margin: 0 0 20px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 14px;
+        }
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        textarea {
+            width: 100%;
+            height: 160px;
+            padding: 12px;
+            border: 1px solid #adb5bd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            box-sizing: border-box;
+            resize: vertical;
+            margin-bottom: 14px;
+        }
+        .disclaimer-box {
+            background-color: #fff5f5;
+            border: 1px solid #f1aeb5;
+            color: #842029;
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 16px;
+        }
+        .btn-submit {
+            background-color: #0b5ed7;
+            color: #ffffff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-submit:hover {
+            background-color: #094db1;
+        }
+        .btn-submit:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>RentAudit AI (Cork)</h1>
+        <p class="subtitle">The No.1 Site to Analyse Rental Listings and Lease Contracts for Illegal Terms</p>
+
+        <form action="/audit" method="POST" onsubmit="const btn = this.querySelector('button'); btn.innerText = 'Auditing text... Please wait'; btn.disabled = true;">
+            <label for="lease_text">Paste listing description, lease snippet, or email here:</label>
+            <textarea id="lease_text" name="lease_text" required placeholder="e.g., Cash-only deposit required via wire transfer. No overnight visitors permitted..."></textarea>
+
+            <div class="disclaimer-box">
+                <strong>**DISCLAIMER:</strong> Keep all personal information private. Do not post personal information in the Auditor. This audit provides educational guidance based on RTB rules and does not constitute formal legal counsel.
+            </div>
+
+            <button type="submit" class="btn-submit">- Run Safety Audit -</button>
+        </form>
+
+        {% if history %}
+        <div style="margin-top: 25px; padding: 15px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px;">
+            <h4 style="margin: 0 0 10px 0; color: #333; font-size: 14px;">
+                Recent Session Scans (Last {{ history|length }} — Privacy Masked)
+            </h4>
+            {% for item in history %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #fff; border: 1px solid #e9ecef; border-radius: 4px; margin-bottom: 6px; font-size: 13px;">
+                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 72%;">
+                    <strong style="color: {% if item.risk_level == 'RED' %}#dc3545{% elif item.risk_level == 'AMBER' %}#d39e00{% else %}#28a745{% endif %};">
+                        [{{ item.risk_level }}]
+                    </strong>
+                    <span style="color: #555;">"{{ item.preview }}"</span>
+                </div>
+                <div style="color: #666; font-size: 12px; white-space: nowrap;">
+                    {{ item.flag_count }} flag(s) · {{ item.engine }} · {{ item.time }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+
