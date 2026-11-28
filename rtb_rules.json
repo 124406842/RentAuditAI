@@ -50,5 +50,84 @@
       "access without permission"
     ],
     "explanation": "A landlord cannot enter a rented dwelling without prior notice and the tenant's consent, except in a genuine emergency."
+  },
+  {
+    "id": "RTB-SCAM-05",
+    "severity": "HIGH",
+    "category": "Untraceable Payment / Crypto or Gift Card Scam",
+    "trigger_phrases": [
+      "pay in crypto",
+      "bitcoin only",
+      "gift card",
+      "itunes card",
+      "moneygram",
+      "friends and family"
+    ],
+    "explanation": "Requesting rent or deposits via cryptocurrency, gift cards, or non-reversible 'friends and family' transfers removes buyer protection and is a major indicator of fraudulent listings."
+  },
+  {
+    "id": "RTB-SCAM-06",
+    "severity": "HIGH",
+    "category": "Unregistered Tenancy / No Written Contract Warning",
+    "trigger_phrases": [
+      "no lease needed",
+      "no contract needed",
+      "do not register with rtb",
+      "don't register with rtb",
+      "off the books",
+      "pay today to hold"
+    ],
+    "explanation": "Landlords in Ireland are legally required to register private residential tenancies with the RTB. Refusing a written contract or pressuring you to pay immediately 'off the books' puts your deposit and tenancy rights at risk."
+  },
+  {
+    "id": "RTB-LAW-07",
+    "severity": "HIGH",
+    "category": "Unlawful Immediate Eviction / Lockout Clause",
+    "trigger_phrases": [
+      "evict immediately",
+      "change the locks",
+      "24 hours notice to leave",
+      "kick you out",
+      "no notice required to terminate"
+    ],
+    "explanation": "Landlords cannot forcibly remove a tenant, change locks, or enforce instant eviction without following statutory RTB notice periods and dispute procedures."
+  },
+  {
+    "id": "RTB-LAW-08",
+    "severity": "MEDIUM",
+    "category": "Mandatory End-of-Tenancy Cleaning Fee",
+    "trigger_phrases": [
+      "professional cleaning fee",
+      "mandatory cleaning charge",
+      "deducted from deposit for cleaning",
+      "cleaning fee at the end"
+    ],
+    "explanation": "Tenants are only required to leave a property in reasonable, clean condition (allowing for normal wear and tear). Automatic flat deductions for professional cleaning should be clarified before signing."
+  },
+  {
+    "id": "RTB-LAW-09",
+    "severity": "MEDIUM",
+    "category": "Unmetered / Arbitrary Utility Split Clause",
+    "trigger_phrases": [
+      "landlord's discretion",
+      "landlords discretion",
+      "bills decided by landlord",
+      "arbitrary utility",
+      "utilities not metered"
+    ],
+    "explanation": "Vague utility clauses leaving energy or internet charges entirely at the landlord's discretion can lead to unexpected bills. Ask for written caps or meter-based breakdowns upfront."
+  },
+  {
+    "id": "RTB-LAW-10",
+    "severity": "MEDIUM",
+    "category": "Licensee / Digs & Weekend Curfew Restriction",
+    "trigger_phrases": [
+      "strict curfew",
+      "must vacate on weekends",
+      "weekends excluded",
+      "licensee agreement",
+      "digs arrangement"
+    ],
+    "explanation": "Owner-occupied 'digs' or licensee arrangements carry fewer statutory protections than standard RTB tenancies, and weekend-exclusion or curfew terms should be explicitly understood before committing."
   }
 ]

@@ -55,7 +55,7 @@ If you want to quickly test `GREEN`, `AMBER`, and `RED` results (plus PII maskin
 > Bright single room near UCC on College Road. €750/month paid by standard bank transfer after viewing the property in person and signing an official RTB lease agreement.
 
 **2. Amber (Moderate Risk / Restrictive Clauses)**
-> Double room available near Western Road. Standard monthly rent, however strictly no overnight visitors allowed and the landlord reserves the right to enter without notice for inspections.
+>Double room available near Western Road, Cork. Standard €750 monthly rent paid by bank transfer after viewing in person. Please note there is a strict no-pets policy, utility bills are split at the landlord's discretion rather than by meter, and a €120 professional cleaning fee applies at the end of the tenancy.
 
 **3. Red (High Risk Scam + Privacy Guard Test)**
 > Urgent student room near UCC! I'm abroad for work so cash only — send deposit via Revolut before viewing and six months rent upfront with a non-refundable deposit. Contact landlord@corklets.ie or 087 123 4567 (IBAN: IE29AIBK93115212345678).
