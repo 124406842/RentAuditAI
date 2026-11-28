@@ -7,87 +7,120 @@
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f1f5f9;
+            background-color: #eef2f6;
             color: #1e293b;
-            line-height: 1.5;
+            line-height: 1.55;
             margin: 0;
-            padding: 36px 16px;
+            padding: 40px 16px;
         }
         .container {
             max-width: 760px;
             margin: 0 auto;
             background: #ffffff;
-            padding: 34px 36px;
-            border: 1px solid #d8dee6;
-            border-top: 4px solid #0b4f9f;
-            border-radius: 10px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            border: 1px solid #d8e0ea;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            overflow: hidden;
+        }
+        .header-band {
+            background: linear-gradient(135deg, #0b4f9f 0%, #0f3d7a 100%);
+            color: #ffffff;
+            padding: 26px 36px;
+        }
+        .header-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 3px 9px;
+            border-radius: 999px;
+            margin-bottom: 8px;
         }
         h1 {
-            color: #0b4f9f;
-            margin: 0 0 6px 0;
-            font-size: 26px;
+            color: #ffffff;
+            margin: 0 0 4px 0;
+            font-size: 25px;
             letter-spacing: -0.3px;
         }
         .subtitle {
-            color: #475569;
-            margin: 0 0 22px 0;
+            color: #dbeafe;
+            margin: 0;
             font-size: 14px;
-            border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 14px;
+        }
+        .main-body {
+            padding: 28px 36px 34px 36px;
         }
         label {
             display: block;
             font-weight: 600;
             margin-bottom: 8px;
             font-size: 14px;
-            color: #1e293b;
+            color: #0f172a;
         }
         textarea {
             width: 100%;
             height: 165px;
-            padding: 12px 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
+            padding: 13px 15px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #f8fafc;
             font-size: 14px;
             font-family: inherit;
             line-height: 1.5;
             box-sizing: border-box;
             resize: vertical;
             margin-bottom: 16px;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
         }
         textarea:focus {
             outline: none;
+            background-color: #ffffff;
             border-color: #0b5ed7;
-            box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.12);
+            box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.14);
         }
         .disclaimer-box {
             background-color: #fef2f2;
             border: 1px solid #fecaca;
+            border-left: 4px solid #dc2626;
             color: #991b1b;
             padding: 11px 14px;
             border-radius: 6px;
             font-size: 12.5px;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
+        }
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
         .btn-submit {
             background-color: #0b5ed7;
             color: #ffffff;
             border: none;
-            padding: 11px 22px;
-            border-radius: 6px;
+            padding: 12px 24px;
+            border-radius: 8px;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: background-color 0.15s ease;
+            transition: background-color 0.15s ease, transform 0.1s ease;
         }
         .btn-submit:hover {
             background-color: #094db1;
         }
+        .btn-submit:active {
+            transform: translateY(1px);
+        }
         .btn-submit:disabled {
             background-color: #64748b;
             cursor: not-allowed;
+        }
+        .privacy-hint {
+            font-size: 12px;
+            color: #64748b;
         }
         .history-panel {
             margin-top: 28px;
@@ -121,9 +154,9 @@
             display: inline-block;
             font-size: 11.5px;
             font-weight: 700;
-            padding: 2px 6px;
+            padding: 2px 7px;
             border-radius: 4px;
-            margin-right: 4px;
+            margin-right: 5px;
         }
         .risk-badge.RED {
             background: #fee2e2;
@@ -141,38 +174,46 @@
 </head>
 <body>
     <div class="container">
-        <h1>RentAudit AI (Cork)</h1>
-        <p class="subtitle">The No.1 Site to Analyse Rental Listings and Lease Contracts for Illegal Terms</p>
-
-        <form action="/audit" method="POST" onsubmit="const btn = this.querySelector('button'); btn.innerText = 'Auditing text... Please wait'; btn.disabled = true;">
-            <label for="lease_text">Paste listing description, lease snippet, or email here:</label>
-            <textarea id="lease_text" name="lease_text" required placeholder="e.g., Cash-only deposit required via wire transfer. No overnight visitors permitted..."></textarea>
-
-            <div class="disclaimer-box">
-                <strong>DISCLAIMER:</strong> Keep all personal information private. Do not post personal information in the Auditor. This audit provides educational guidance based on RTB rules and does not constitute formal legal counsel.
-            </div>
-
-            <button type="submit" class="btn-submit">Run Safety Audit</button>
-        </form>
-
-        {% if history %}
-        <div class="history-panel">
-            <h4 class="history-title">
-                Recent Session Scans (Last {{ history|length }} — Privacy Masked)
-            </h4>
-            {% for item in history %}
-            <div class="history-item">
-                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 72%;">
-                    <span class="risk-badge {{ item.risk_level }}">[{{ item.risk_level }}]</span>
-                    <span style="color: #475569;">"{{ item.preview }}"</span>
-                </div>
-                <div style="color: #64748b; font-size: 12px; white-space: nowrap;">
-                    {{ item.flag_count }} flag(s) · {{ item.engine }} · {{ item.time }}
-                </div>
-            </div>
-            {% endfor %}
+        <div class="header-band">
+            <div class="header-tag">Cork Student Housing & RTB Check</div>
+            <h1>RentAudit AI (Cork)</h1>
+            <p class="subtitle">The No.1 Site to Analyse Rental Listings and Lease Contracts for Illegal Terms</p>
         </div>
-        {% endif %}
+
+        <div class="main-body">
+            <form action="/audit" method="POST" onsubmit="const btn = this.querySelector('button'); btn.innerText = 'Auditing text... Please wait'; btn.disabled = true;">
+                <label for="lease_text">Paste listing description, lease snippet, or email here:</label>
+                <textarea id="lease_text" name="lease_text" required placeholder="e.g., Cash-only deposit required via wire transfer. No overnight visitors permitted..."></textarea>
+
+                <div class="disclaimer-box">
+                    <strong>DISCLAIMER:</strong> Keep all personal information private. Do not post personal information in the Auditor. This audit provides educational guidance based on RTB rules and does not constitute formal legal counsel.
+                </div>
+
+                <div class="action-row">
+                    <button type="submit" class="btn-submit">Run Safety Audit</button>
+                    <span class="privacy-hint">Privacy Guard automatically masks emails, phone numbers & IBANs.</span>
+                </div>
+            </form>
+
+            {% if history %}
+            <div class="history-panel">
+                <h4 class="history-title">
+                    Recent Session Scans (Last {{ history|length }} — Privacy Masked)
+                </h4>
+                {% for item in history %}
+                <div class="history-item">
+                    <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%;">
+                        <span class="risk-badge {{ item.risk_level }}">[{{ item.risk_level }}]</span>
+                        <span style="color: #475569;">"{{ item.preview }}"</span>
+                    </div>
+                    <div style="color: #64748b; font-size: 12px; white-space: nowrap;">
+                        {{ item.flag_count }} flag(s) · {{ item.engine }} · {{ item.time }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
     </div>
 </body>
 </html>

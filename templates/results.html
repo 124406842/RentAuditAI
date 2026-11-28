@@ -7,34 +7,50 @@
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f1f5f9;
+            background-color: #eef2f6;
             color: #1e293b;
-            line-height: 1.5;
+            line-height: 1.55;
             margin: 0;
-            padding: 36px 16px;
+            padding: 40px 16px;
         }
         .container {
             max-width: 760px;
             margin: 0 auto;
             background: #ffffff;
-            padding: 34px 36px;
-            border: 1px solid #d8dee6;
-            border-top: 4px solid #0b4f9f;
-            border-radius: 10px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            border: 1px solid #d8e0ea;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            overflow: hidden;
+        }
+        .header-band {
+            background: linear-gradient(135deg, #0b4f9f 0%, #0f3d7a 100%);
+            color: #ffffff;
+            padding: 24px 36px;
+        }
+        .header-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 3px 9px;
+            border-radius: 999px;
+            margin-bottom: 8px;
         }
         h1 {
-            color: #0b4f9f;
-            margin: 0 0 6px 0;
-            font-size: 26px;
+            color: #ffffff;
+            margin: 0 0 4px 0;
+            font-size: 25px;
             letter-spacing: -0.3px;
         }
         .subtitle {
-            color: #475569;
-            margin: 0 0 22px 0;
+            color: #dbeafe;
+            margin: 0;
             font-size: 14px;
-            border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 14px;
+        }
+        .main-body {
+            padding: 26px 36px 34px 36px;
         }
         .status-bar {
             display: flex;
@@ -44,14 +60,14 @@
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             padding: 10px 14px;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 12.5px;
             color: #334155;
             margin-bottom: 18px;
         }
         .verdict-box {
             padding: 22px;
-            border-radius: 8px;
+            border-radius: 10px;
             border: 1.5px solid #cbd5e1;
             margin-bottom: 18px;
         }
@@ -78,7 +94,7 @@
             background: #ffffff;
             border: 1px solid #cbd5e1;
             padding: 12px 14px;
-            border-radius: 6px;
+            border-radius: 8px;
             margin-bottom: 16px;
             color: #1e293b;
             font-size: 13.5px;
@@ -88,11 +104,11 @@
             border: 1px solid #cbd5e1;
             border-left: 5px solid #475569;
             padding: 13px 15px;
-            border-radius: 6px;
+            border-radius: 8px;
             margin-bottom: 10px;
             color: #1e293b;
             font-size: 13.5px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
         .clause-card:last-child {
             margin-bottom: 0;
@@ -106,6 +122,7 @@
         .disclaimer-box {
             background: #fef2f2;
             border: 1px solid #fecaca;
+            border-left: 4px solid #dc2626;
             color: #991b1b;
             padding: 11px 14px;
             border-radius: 6px;
@@ -114,17 +131,17 @@
         }
         .btn-back {
             display: inline-block;
-            background-color: #334155;
+            background-color: #1e293b;
             color: #ffffff;
             text-decoration: none;
-            padding: 10px 20px;
-            border-radius: 6px;
+            padding: 11px 22px;
+            border-radius: 8px;
             font-weight: 600;
             font-size: 14px;
             transition: background-color 0.15s ease;
         }
         .btn-back:hover {
-            background-color: #1e293b;
+            background-color: #0f172a;
         }
         .history-panel {
             margin-top: 28px;
@@ -158,9 +175,9 @@
             display: inline-block;
             font-size: 11.5px;
             font-weight: 700;
-            padding: 2px 6px;
+            padding: 2px 7px;
             border-radius: 4px;
-            margin-right: 4px;
+            margin-right: 5px;
         }
         .risk-badge.RED {
             background: #fee2e2;
@@ -178,79 +195,84 @@
 </head>
 <body>
     <div class="container">
-        <h1>RentAudit AI (Cork)</h1>
-        <p class="subtitle">Audit Results & Irish RTB Compliance Breakdown</p>
-
-        <div class="status-bar">
-            <span><strong>Engine:</strong> {{ result.analysis_source }}</span>
-            <span><strong>Privacy Guard:</strong> {{ result.redacted_count }} personal item(s) masked before scan</span>
+        <div class="header-band">
+            <div class="header-tag">Cork Student Housing & RTB Check</div>
+            <h1>RentAudit AI (Cork)</h1>
+            <p class="subtitle">Audit Results & Irish RTB Compliance Breakdown</p>
         </div>
 
-        <div class="verdict-box {{ result.risk_level }}">
-            <h2 class="verdict-title">
-                {% if result.risk_level == 'RED' %}
-                    [!!!] HIGH RISK DETECTED ({{ result.flagged_clauses|length }} flag(s) found)
-                {% elif result.risk_level == 'AMBER' %}
-                    [!] MODERATE RISK DETECTED ({{ result.flagged_clauses|length }} flag(s) found)
-                {% else %}
-                    [✓] LOW RISK / LIKELY COMPLIANT
-                {% endif %}
-            </h2>
-
-            {% if lease_text %}
-            <div class="text-review-box">
-                <strong>Audited Snippet:</strong><br>
-                <span style="white-space: pre-wrap;">{{ lease_text }}</span>
+        <div class="main-body">
+            <div class="status-bar">
+                <span><strong>Engine:</strong> {{ result.analysis_source }}</span>
+                <span><strong>Privacy Guard:</strong> {{ result.redacted_count }} personal item(s) masked before scan</span>
             </div>
-            {% endif %}
 
-            {% if result.flagged_clauses %}
-                <p style="margin: 0 0 10px 0; font-weight: 600;">Flagged Clauses & RTB Guidance:</p>
-                {% for clause in result.flagged_clauses %}
-                <div class="clause-card {{ clause.severity }}">
-                    <div style="font-weight: 700; margin-bottom: 4px;">
-                        [{{ clause.severity }}] {{ clause.category }}
-                    </div>
-                    {% if clause.matched_text %}
-                    <div style="font-style: italic; color: #475569; margin-bottom: 6px;">
-                        Matched phrase: "{{ clause.matched_text }}"
-                    </div>
+            <div class="verdict-box {{ result.risk_level }}">
+                <h2 class="verdict-title">
+                    {% if result.risk_level == 'RED' %}
+                        [!!!] HIGH RISK DETECTED ({{ result.flagged_clauses|length }} flag(s) found)
+                    {% elif result.risk_level == 'AMBER' %}
+                        [!] MODERATE RISK DETECTED ({{ result.flagged_clauses|length }} flag(s) found)
+                    {% else %}
+                        [✓] LOW RISK / LIKELY COMPLIANT
                     {% endif %}
-                    <div>{{ clause.explanation }}</div>
+                </h2>
+
+                {% if lease_text %}
+                <div class="text-review-box">
+                    <strong>Audited Snippet:</strong><br>
+                    <span style="white-space: pre-wrap;">{{ lease_text }}</span>
+                </div>
+                {% endif %}
+
+                {% if result.flagged_clauses %}
+                    <p style="margin: 0 0 10px 0; font-weight: 600;">Flagged Clauses & RTB Guidance:</p>
+                    {% for clause in result.flagged_clauses %}
+                    <div class="clause-card {{ clause.severity }}">
+                        <div style="font-weight: 700; margin-bottom: 4px;">
+                            [{{ clause.severity }}] {{ clause.category }}
+                        </div>
+                        {% if clause.matched_text %}
+                        <div style="font-style: italic; color: #475569; margin-bottom: 6px;">
+                            Matched phrase: "{{ clause.matched_text }}"
+                        </div>
+                        {% endif %}
+                        <div>{{ clause.explanation }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="margin: 0;">
+                        No major known scam patterns or illegal tenancy violations were detected in this snippet.
+                        Always exercise caution and verify leases against official RTB guidelines.
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="disclaimer-box">
+                <strong>DISCLAIMER:</strong> This audit provides educational guidance based on Irish RTB rules and does not constitute formal legal counsel.
+            </div>
+
+            <a href="/" class="btn-back">Audit another text</a>
+
+            {% if history %}
+            <div class="history-panel">
+                <h4 class="history-title">
+                    Recent Session Scans (Last {{ history|length }} — Privacy Masked)
+                </h4>
+                {% for item in history %}
+                <div class="history-item">
+                    <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%;">
+                        <span class="risk-badge {{ item.risk_level }}">[{{ item.risk_level }}]</span>
+                        <span style="color: #475569;">"{{ item.preview }}"</span>
+                    </div>
+                    <div style="color: #64748b; font-size: 12px; white-space: nowrap;">
+                        {{ item.flag_count }} flag(s) · {{ item.engine }} · {{ item.time }}
+                    </div>
                 </div>
                 {% endfor %}
-            {% else %}
-                <p style="margin: 0;">
-                    No major known scam patterns or illegal tenancy violations were detected in this snippet.
-                    Always exercise caution and verify leases against official RTB guidelines.
-                </p>
+            </div>
             {% endif %}
         </div>
-
-        <div class="disclaimer-box">
-            <strong>DISCLAIMER:</strong> This audit provides educational guidance based on Irish RTB rules and does not constitute formal legal counsel.
-        </div>
-
-        <a href="/" class="btn-back">Audit another text</a>
-
-        {% if history %}
-        <div class="history-panel">
-            <h4 class="history-title">
-                Recent Session Scans (Last {{ history|length }} — Privacy Masked)
-            </h4>
-            {% for item in history %}
-            <div class="history-item">
-                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 72%;">
-                    <span class="risk-badge {{ item.risk_level }}">[{{ item.risk_level }}]</span>
-                    <span style="color: #475569;">"{{ item.preview }}"</span>
-                </div>
-                <div style="color: #64748b; font-size: 12px; white-space: nowrap;">
-                    {{ item.flag_count }} flag(s) · {{ item.engine }} · {{ item.time }}
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-        {% endif %}
     </div>
 </body>
 </html>
