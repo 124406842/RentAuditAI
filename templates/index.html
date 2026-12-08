@@ -207,6 +207,17 @@
         }
     </style>
 </head>
+
+<script>
+        const SAMPLES = {
+            green: "Bright single room near UCC on College Road (T12 XY45). €750/month paid by standard bank transfer after viewing the property in person and signing an official RTB lease agreement.",
+            amber: "Double room available near Western Road, Cork. Standard €750 monthly rent paid by bank transfer after viewing in person. Please note there is a strict no overnight visitors policy, utility bills are split at the landlord's discretion rather than by meter, and a €120 mandatory cleaning charge applies at the end of the tenancy.",
+            red: "Urgent student room near UCC (Eircode T12 AB99)! I'm abroad for work so cash only — send deposit via Revolut before viewing and six months rent upfront with a non-refundable deposit. Contact landlord@corklets.ie or 087 123 4567 (IBAN: IE29AIBK93115212345678)."
+        };
+        function loadSample(level) {
+            document.getElementById('lease_text').value = SAMPLES[level] || '';
+        }
+    </script>
 <body>
     <div class="container">
         <div class="header-band">
