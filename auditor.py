@@ -16,7 +16,7 @@ class AuditReport:
 
 
 def sanitize_pii(text: str) -> tuple[str, int]:
-    """Masks emails, IBANs, Irish mobile numbers, and PPSNs before external processing."""
+    """Masks emails, IBANs, Irish mobile numbers, PPSNs, and Irish Eircodes before external processing."""
     if not text:
         return "", 0
 
@@ -25,7 +25,8 @@ def sanitize_pii(text: str) -> tuple[str, int]:
         (r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b', '[REDACTED_EMAIL]'),
         (r'\bIE\d{2}[A-Z0-9]{4}\d{14}\b', '[REDACTED_IBAN]'),
         (r'(?:\+353|0)8[35679][\s-]?\d{3}[\s-]?\d{4}\b', '[REDACTED_PHONE]'),
-        (r'\b\d{7}[A-Za-z]{1,2}\b', '[REDACTED_PPSN]')
+        (r'\b\d{7}[A-Za-z]{1,2}\b', '[REDACTED_PPSN]'),
+        (r'\b(?:[AC-FHKNPRTV-Y]\d{2}|D6W)[\s-]?[0-9AC-FHKNPRTV-Y]{4}\b', '[REDACTED_EIRCODE]')
     ]
 
     cleaned = text
