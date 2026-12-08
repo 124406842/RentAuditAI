@@ -261,7 +261,15 @@
                 <strong>DISCLAIMER:</strong> This audit provides educational guidance based on Irish RTB rules and does not constitute formal legal counsel.
             </div>
 
-            <a href="/" class="btn-back">Audit another text</a>
+            <a href="/" class="btn-back">Audit another text</a> <button type="button" onclick="copyReport()" style="background-color: #0b5ed7; color: #ffffff; border: none; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; margin-left: 8px;">Copy Audit Summary</button>
+<script>
+    function copyReport() {
+        const verdict = document.querySelector('.verdict-title').innerText.trim();
+        const cards = Array.from(document.querySelectorAll('.clause-card')).map(c => '- ' + c.innerText.replace(/\n+/g, ' '));
+        const summary = ['RentAudit AI (Cork) — ' + verdict, ...(cards.length ? cards : ['No major RTB issues flagged.'])].join('\n');
+        navigator.clipboard.writeText(summary).then(() => alert('Audit summary copied to clipboard!'));
+    }
+</script>
 
             {% if history %}
             <div class="history-panel">
