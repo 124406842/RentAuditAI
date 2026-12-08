@@ -209,6 +209,15 @@
 
             <div class="verdict-box {{ result.risk_level }}">
                 <h2 class="verdict-title">
+                    <p style="margin: -6px 0 14px 0; font-size: 13.5px; font-weight: 500;">
+    {% if result.risk_level == 'RED' %}
+        <strong>Recommended Action:</strong> Do not transfer money or sign yet. Multiple severe scam or statutory red flags were detected.
+    {% elif result.risk_level == 'AMBER' %}
+        <strong>Recommended Action:</strong> Proceed with caution. Ask the landlord to clarify or amend the flagged terms in writing before signing.
+    {% else %}
+        <strong>Recommended Action:</strong> No major red flags found. Still view the property in person and request an official RTB registration number.
+    {% endif %}
+</p>
                     {% if result.risk_level == 'RED' %}
                         [!!!] HIGH RISK DETECTED ({{ result.flagged_clauses|length }} flag(s) found)
                     {% elif result.risk_level == 'AMBER' %}
