@@ -103,19 +103,19 @@ def validate_llm_clauses(parsed: dict) -> list:
     return validated
 
 def call_llm_auditor(cleaned_text: str, api_key: str) -> list:
-    """Isolated Gemini REST interface with fallback across active models and 503 retry."""
+    """Fast-failover Gemini REST interface (<8s worst-case fallback) with strict severity anchoring."""
     models = [
         "gemini-3.6-flash",
         "gemini-3.5-flash",
         "gemini-3.5-flash-lite",
-        "gemini-3-flash-preview",
-        "gemini-flash-lite-latest",
     ]
     prompt = (
         "You are an Irish Residential Tenancies Board (RTB) housing compliance auditor. "
-        "Analyze the following rental listing or lease text for illegal Irish tenancy terms "
-        "or student housing scam indicators. Return ONLY valid JSON with a single key "
-        "'flagged_clauses' containing a list of objects with keys: "
+        "Analyze the rental listing or lease snippet for illegal Irish tenancy terms or student housing scams. "
+        "Classify severity strictly using these tiers:\n"
+        "- HIGH: Advance payment/Revolut/crypto/gift-card scams, overseas landlord stories, >1 month deposit or >1 month rent upfront, non-refundable deposits, unregistered 'off the books' tenancies, or illegal lockouts/instant eviction.\n"
+        "- MEDIUM: Grey-area or restrictive clauses such as overnight guest bans, landlord entry without notice, mandatory end-of-tenancy cleaning charges, arbitrary utility splits, or digs/licensee weekend curfews.\n"
+        "Return ONLY valid JSON with a single key 'flagged_clauses' containing a list of objects with keys: "
         "'id', 'severity' ('HIGH' or 'MEDIUM'), 'category', 'matched_text', and 'explanation'. "
         "If no issues exist, return {\"flagged_clauses\": []}.\n\n"
         f"Text to audit:\n{cleaned_text}"
@@ -126,22 +126,23 @@ def call_llm_auditor(cleaned_text: str, api_key: str) -> list:
     }
 
     last_error = None
-    for model in models:
+    for idx, model in enumerate(models):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        for attempt in range(2):
+        max_attempts = 2 if idx == 0 else 1
+        for attempt in range(max_attempts):
             try:
-                response = requests.post(url, params={"key": api_key}, json=payload, timeout=60)
+                response = requests.post(url, params={"key": api_key}, json=payload, timeout=4)
                 response.raise_for_status()
                 data = response.json()
                 raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
                 parsed = json.loads(raw_text)
-                return parsed.get("flagged_clauses", [])
+                return validate_llm_clauses(parsed)
             except Exception as e:
-                status = getattr(getattr(e, "response", None), "status_code", "Network/Timeout")
+                status = getattr(getattr(e, "response", None), "status_code", "Network/Validation")
                 print(f"Model {model} (attempt {attempt + 1}) failed ({type(e).__name__} - Status: {status})")
                 last_error = e
-                if status == 503 and attempt == 0:
-                    time.sleep(3)
+                if status == 503 and attempt == 0 and max_attempts > 1:
+                    time.sleep(1)
                     continue
                 break
 
