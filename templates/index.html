@@ -52,6 +52,41 @@
         .main-body {
             padding: 28px 36px 34px 36px;
         }
+        .preset-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        .preset-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin-right: 4px;
+        }
+        .btn-preset {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .btn-preset:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .btn-preset.green { border-left: 3px solid #16a34a; }
+        .btn-preset.amber { border-left: 3px solid #d97706; }
+        .btn-preset.red { border-left: 3px solid #dc2626; }
         label {
             display: block;
             font-weight: 600;
@@ -181,7 +216,14 @@
         </div>
 
         <div class="main-body">
-            <form action="/audit" method="POST" onsubmit="const btn = this.querySelector('button'); btn.innerText = 'Auditing text... Please wait'; btn.disabled = true;">
+            <div class="preset-bar">
+                <span class="preset-label">Try Synthetic Sample:</span>
+                <button type="button" class="btn-preset green" onclick="loadSample('green')">Clean Daft Ad (Green)</button>
+                <button type="button" class="btn-preset amber" onclick="loadSample('amber')">Grey-Area Lease (Amber)</button>
+                <button type="button" class="btn-preset red" onclick="loadSample('red')">Scam + PII (Red)</button>
+            </div>
+
+            <form action="/audit" method="POST" onsubmit="const btn = this.querySelector('button[type=submit]'); btn.innerText = 'Auditing text... Please wait'; btn.disabled = true;">
                 <label for="lease_text">Paste listing description, lease snippet, or email here:</label>
                 <textarea id="lease_text" name="lease_text" required placeholder="e.g., Cash-only deposit required via wire transfer. No overnight visitors permitted..."></textarea>
 
@@ -191,7 +233,7 @@
 
                 <div class="action-row">
                     <button type="submit" class="btn-submit">Run Safety Audit</button>
-                    <span class="privacy-hint">Privacy Guard automatically masks emails, phone numbers & IBANs.</span>
+                    <span class="privacy-hint">Privacy Guard automatically masks emails, phone numbers, IBANs, PPSNs & Eircodes.</span>
                 </div>
             </form>
 
@@ -215,6 +257,17 @@
             {% endif %}
         </div>
     </div>
+
+    <script>
+        const SAMPLES = {
+            green: "Bright single room near UCC on College Road (T12 XY45). €750/month paid by standard bank transfer after viewing the property in person and signing an official RTB lease agreement.",
+            amber: "Double room available near Western Road, Cork. Standard €750 monthly rent paid by bank transfer after viewing in person. Please note there is a strict no overnight visitors policy, utility bills are split at the landlord's discretion rather than by meter, and a €120 mandatory cleaning charge applies at the end of the tenancy.",
+            red: "Urgent student room near UCC (Eircode T12 AB99)! I'm abroad for work so cash only — send deposit via Revolut before viewing and six months rent upfront with a non-refundable deposit. Contact landlord@corklets.ie or 087 123 4567 (IBAN: IE29AIBK93115212345678)."
+        };
+        function loadSample(level) {
+            document.getElementById('lease_text').value = SAMPLES[level] || '';
+        }
+    </script>
 </body>
 </html>
 
