@@ -70,6 +70,37 @@ def run_rule_based_fallback(cleaned_text: str) -> list:
 
     return flagged
 
+def validate_llm_clauses(parsed: dict) -> list:
+    """Validates AI JSON structure and severity tiers to guard against malformed or poor outputs."""
+    if not isinstance(parsed, dict) or "flagged_clauses" not in parsed:
+        raise ValueError("AI response missing 'flagged_clauses' key")
+
+    clauses = parsed["flagged_clauses"]
+    if not isinstance(clauses, list):
+        raise ValueError("'flagged_clauses' must be a list")
+
+    validated = []
+    for idx, item in enumerate(clauses, start=1):
+        if not isinstance(item, dict):
+            raise ValueError("Clause entry must be a JSON object")
+
+        category = str(item.get("category", "")).strip()
+        explanation = str(item.get("explanation", "")).strip()
+        if not category or not explanation:
+            raise ValueError("Clause entry missing required category or explanation")
+
+        raw_sev = str(item.get("severity", "MEDIUM")).upper().strip()
+        severity = raw_sev if raw_sev in ("HIGH", "MEDIUM") else "MEDIUM"
+
+        validated.append({
+            "id": str(item.get("id") or f"RTB-AI-{idx:02d}"),
+            "severity": severity,
+            "category": category,
+            "matched_text": str(item.get("matched_text", "")).strip(),
+            "explanation": explanation
+        })
+
+    return validated
 
 def call_llm_auditor(cleaned_text: str, api_key: str) -> list:
     """Isolated Gemini REST interface with fallback across active models and 503 retry."""
