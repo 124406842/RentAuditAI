@@ -64,7 +64,7 @@ def test_privacy_guard_masks_pii():
 
 def test_eircode_redaction_variations():
     """Verifies Privacy Guard catches Irish Eircodes with or without spaces."""
-    raw = "Viewing at College Road T12AB99 or city centre D02 AF30."
+    raw = "Viewing at College Road T12AC99 or city centre D02 AF30."
     cleaned, count = sanitize_pii(raw)
 
     assert count == 2
@@ -197,7 +197,7 @@ def test_web_controller_audit_route_and_masked_history(monkeypatch):
 
     client = app.test_client()
     response = client.post("/audit", data={
-        "lease_text": "Standard lease near UCC (T12 XY45). Contact testuser@ucc.ie for viewing."
+        "lease_text": "Lease near UCC (T12 XY45). Contact testuser@ucc.ie now."
     })
 
     assert response.status_code == 200
